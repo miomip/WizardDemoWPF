@@ -1,0 +1,207 @@
+﻿<Window x:Class="Demo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Demo.MVVM"
+        xmlns:views="clr-namespace:Demo.MVVM.Views"
+        xmlns:viewmodels="clr-namespace:Demo.MVVM.ViewModels"
+        Title="Application name"
+        Height="660"
+        Width="540"
+        MinHeight="520"
+        MinWidth="440"
+        WindowStartupLocation="CenterScreen">
+    <Window.DataContext>
+        <vm:MainViewmodel/>
+    </Window.DataContext>
+    
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <DataTemplate DataType="{x:Type viewmodels:PathSelectionStepViewModel}">
+            <views:PathSelectionStepView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:WelcomeStepViewModel}">
+            <views:WelcomeStepView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:OptionsStepViewModel}">
+            <views:OptionsStepView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:SummaryStepViewModel}">
+            <views:SummaryStepView/>
+        </DataTemplate>
+
+        <!-- Top-right Help buttons -->
+        <Style x:Key="HeaderHelpButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="64"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#4DA6FF"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Bottom-left utility buttons -->
+        <Style x:Key="UtilityButtonStyle" TargetType="Button">
+            <Setter Property="MinWidth" Value="92"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Background" Value="#CFCBD8"/>
+            <Setter Property="BorderBrush" Value="#9E98AC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Wizard step buttons (Back / Next / Finish) -->
+        <Style x:Key="WizardNavButtonStyle" TargetType="Button">
+            <Setter Property="MinWidth" Value="88"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="Background" Value="#ECEAF2"/>
+            <Setter Property="BorderBrush" Value="#8E889E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Primary action button (Finish) -->
+        <Style x:Key="PrimaryWizardButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource WizardNavButtonStyle}">
+            <Setter Property="Background" Value="#4DA6FF"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderBrush" Value="#2B8AE6"/>
+        </Style>
+
+        <!-- Bottom-right Help button -->
+        <Style x:Key="FooterHelpButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="84"/>
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="Background" Value="#99CCFF"/>
+            <Setter Property="BorderBrush" Value="#5C6BC0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <!-- Row 0: App title, step indicator, and top Help buttons -->
+            <RowDefinition Height="Auto"/>
+            <!-- Row 1: Main wizard step views -->
+            <RowDefinition Height="*"/>
+            <!-- Row 2: Footer navigation and actions -->
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding ApplicationName, FallbackValue='Application name'}"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"/>
+
+                <!-- Step counter + progress bar -->
+                <Grid Margin="0,6,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Margin="0,0,12,0"
+                               FontSize="12"
+                               Foreground="#555555"
+                               VerticalAlignment="Center">
+                        <Run Text="Step "/>
+                        <Run Text="{Binding Wizard.CurrentStep, Mode=OneWay, FallbackValue=1}"/>
+                        <Run Text=" of "/>
+                        <Run Text="{Binding Wizard.TotalSteps, Mode=OneWay, FallbackValue=3}"/>
+                    </TextBlock>
+
+                    <ProgressBar Grid.Column="1"
+                                 Height="6"
+                                 Minimum="0"
+                                 Maximum="{Binding Wizard.TotalSteps, FallbackValue=3}"
+                                 Value="{Binding Wizard.CurrentStep, Mode=OneWay, FallbackValue=1}"
+                                 VerticalAlignment="Center"/>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Button Content="Help"
+                        Style="{StaticResource HeaderHelpButtonStyle}"
+                        Command="{Binding TopLeftHelpCommand}"/>
+                <Button Content="Help"
+                        Style="{StaticResource HeaderHelpButtonStyle}"
+                        Command="{Binding TopRightHelpCommand}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Main View Host -->
+        <Border Grid.Row="1"
+                BorderBrush="#444444"
+                BorderThickness="1"
+                Padding="16"
+                Background="White">
+            <ContentControl Content="{Binding Wizard.CurrentView}"/>
+        </Border>
+
+        <!-- Footer -->
+        <Grid Grid.Row="2" Margin="0,18,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: Go to start, Exit -->
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Button Content="Go to start"
+                        Style="{StaticResource UtilityButtonStyle}"
+                        Command="{Binding Wizard.GoToStartCommand}"/>
+                <Button Content="Exit"
+                        Style="{StaticResource UtilityButtonStyle}"
+                        Command="{Binding ExitCommand}"/>
+            </StackPanel>
+
+            <!-- Right: Back, Next / Finish, Help -->
+            <StackPanel Grid.Column="2"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Button Content="Back"
+                        Style="{StaticResource WizardNavButtonStyle}"
+                        Command="{Binding Wizard.BackCommand}"
+                        IsEnabled="{Binding Wizard.CanGoBack, FallbackValue=False}"/>
+
+                <!-- Shows Next until the final step, then switches to Finish -->
+                <Button Content="Next"
+                        Style="{StaticResource WizardNavButtonStyle}"
+                        Command="{Binding Wizard.NextCommand}"
+                        Visibility="{Binding Wizard.CanGoNext, Converter={StaticResource  BoolToVis}, FallbackValue=Visible}"/>
+
+                <Button Content="Finish"
+                        Style="{StaticResource PrimaryWizardButtonStyle}"
+                        Command="{Binding Wizard.FinishCommand}"
+                        Visibility="{Binding Wizard.IsLastStep, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
